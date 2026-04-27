@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why You Keep Starting Over | Done Starting Over</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --green: #4ade80;
+    --green-dim: rgba(74, 222, 128, 0.12);
+    --green-glow: rgba(74, 222, 128, 0.25);
+    --text: #f0f0f0;
+    --text-muted: #888;
+    --text-dim: #555;
+    --accent: #4ade80;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: -40%; left: -20%;
+    width: 80%; height: 80%;
+    background: radial-gradient(ellipse, rgba(74,222,128,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .quiz-shell { width: 100%; max-width: 640px; position: relative; }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 40px; }
+  .brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0.9;
+  }
+  .quiz-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 10vw, 76px);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .quiz-title span { color: var(--green); }
+  .quiz-subtitle {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 480px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  /* PROGRESS */
+  .progress-wrap { margin-bottom: 32px; }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .progress-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.05em;
+  }
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 8px var(--green-glow);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(74,222,128,0.3), transparent);
+  }
+  .q-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    opacity: 0.8;
+  }
+  .q-text {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+    margin-bottom: 28px;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .option::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--green-dim);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .option:hover { border-color: rgba(74,222,128,0.35); transform: translateX(3px); }
+  .option:hover::after { opacity: 1; }
+  .option.selected { border-color: var(--green); background: rgba(74,222,128,0.07); }
+  .option.selected::after { opacity: 1; }
+  .opt-dot {
+    width: 20px; height: 20px; min-width: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    transition: all 0.2s;
+    position: relative;
+    z-index: 1;
+  }
+  .option.selected .opt-dot { border-color: var(--green); background: var(--green); }
+  .opt-dot::after {
+    content: '';
+    width: 7px; height: 7px;
+    background: var(--bg);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .option.selected .opt-dot::after { opacity: 1; }
+  .opt-text {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-muted);
+    font-weight: 400;
+    transition: color 0.2s;
+    position: relative;
+    z-index: 1;
+  }
+  .option.selected .opt-text, .option:hover .opt-text { color: var(--text); }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 13px 28px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+  .btn-primary {
+    background: var(--green);
+    color: #0a0a0a;
+    min-width: 140px;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+  .btn-primary:not(:disabled):hover {
+    background: #6bef99;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px var(--green-glow);
+  }
+
+  /* EMAIL GATE */
+  .email-gate { text-align: center; }
+  .gate-icon { font-size: 40px; margin-bottom: 20px; }
+  .gate-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 0.03em;
+    margin-bottom: 10px;
+    line-height: 1;
+  }
+  .gate-title span { color: var(--green); }
+  .gate-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 28px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    font-weight: 300;
+  }
+  .gate-fields { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  .field-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field-input:focus { border-color: var(--green); }
+  .field-input::placeholder { color: var(--text-dim); }
+  .btn-gate { width: 100%; padding: 15px; font-size: 15px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  .gate-fine { font-size: 11px; color: var(--text-dim); margin-top: 12px; line-height: 1.6; }
+
+  /* RESULTS */
+  .results-wrap { text-align: center; }
+  .result-stage-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .result-stage-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 9vw, 72px);
+    line-height: 0.95;
+    margin-bottom: 20px;
+    letter-spacing: 0.02em;
+  }
+  .result-divider {
+    width: 48px; height: 2px;
+    background: var(--green);
+    margin: 0 auto 24px;
+    box-shadow: 0 0 8px var(--green-glow);
+  }
+  .result-description {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+  .score-visual {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+  .score-label-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  .score-label-row span:first-child { color: var(--text-dim); text-transform: uppercase; }
+  .score-label-row span:last-child { color: var(--green); }
+  .score-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 16px; }
+  .score-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2dd4bf, #4ade80);
+    border-radius: 3px;
+    box-shadow: 0 0 10px rgba(74,222,128,0.4);
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .stage-markers { display: flex; justify-content: space-between; }
+  .stage-markers span {
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: center;
+    flex: 1;
+  }
+  .stage-markers span.active { color: var(--green); font-weight: 600; }
+  .next-box {
+    background: var(--green-dim);
+    border: 1px solid rgba(74,222,128,0.2);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    text-align: left;
+    margin-bottom: 24px;
+  }
+  .next-box-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .next-box-text { font-size: 14px; line-height: 1.65; color: var(--text); font-weight: 400; }
+
+  /* CTA BLOCK */
+  .cta-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .cta-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .cta-headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.03em;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.05;
+  }
+  .cta-headline span { color: var(--green); }
+  .cta-body {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+  .cta-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+  .btn-cta {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #0a0a0a;
+    background: var(--green);
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .btn-cta:hover {
+    background: #6bef99;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px var(--green-glow);
+  }
+  .spots-note {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 10px;
+    font-style: italic;
+  }
+  .restart-link {
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+    background: none;
+    border: none;
+    display: inline-block;
+    margin-top: 16px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .restart-link:hover { color: var(--text-muted); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.35s ease both; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  @media (max-width: 480px) {
+    .card { padding: 24px 20px; }
+    .q-text { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div class="quiz-shell">
+
+  <!-- INTRO -->
+  <div id="screen-intro" class="screen active fade-up">
+    <div class="header">
+      <div class="brand">Done Starting Over</div>
+      <div class="quiz-title">Why You Keep<br><span>Starting Over</span></div>
+      <p class="quiz-subtitle">10 questions. 2 minutes. Find out exactly where you are in the start-stop cycle — and what's actually keeping you stuck.</p>
+    </div>
+    <div class="card">
+      <p style="font-size:14px;color:var(--text-muted);line-height:1.65;margin-bottom:24px;font-weight:300;">Most people think they need a better plan. They don't. They need to understand why the last one didn't stick. This quiz maps where you actually are — so you stop treating the wrong problem.</p>
+      <button class="btn btn-primary" onclick="startQuiz()" style="width:100%;padding:15px;font-size:15px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;">Take the Quiz →</button>
+      <p style="font-size:11px;color:var(--text-dim);text-align:center;margin-top:12px;">Takes about 2 minutes · No account needed</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" class="screen">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="progress-label">Progress</span>
+        <span class="progress-count" id="q-count">1 / 10</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:10%"></div>
+      </div>
+    </div>
+    <div class="card fade-up" id="q-card">
+      <div class="q-number" id="q-num">Question 1 of 10</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="q-options"></div>
+    </div>
+    <div class="nav">
+      <button class="btn btn-ghost" id="btn-back" onclick="goBack()">← Back</button>
+      <button class="btn btn-primary" id="btn-next" onclick="goNext()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- EMAIL GATE -->
+  <div id="screen-email" class="screen">
+    <div class="card fade-up">
+      <div class="email-gate">
+        <div class="gate-icon">🔓</div>
+        <div class="gate-title">Your Results<br>Are <span>Ready</span></div>
+        <p class="gate-sub">Drop your name and email below to see exactly where you are in the cycle — and what it means for your next move.</p>
+        <div class="gate-fields">
+          <input class="field-input" type="text" id="gate-name" placeholder="First name" autocomplete="given-name" />
+          <input class="field-input" type="email" id="gate-email" placeholder="Email address" autocomplete="email" />
+        </div>
+        <button class="btn btn-primary btn-gate" onclick="submitEmail()">See My Results →</button>
+        <p class="gate-fine">No spam. Just your results and the occasional thing worth reading.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen">
+    <div class="header" style="margin-bottom:28px;">
+      <div class="brand">Your Result</div>
+    </div>
+    <div class="card fade-up">
+      <div class="results-wrap">
+        <div class="result-stage-label" id="r-label">Stage</div>
+        <div class="result-stage-name" id="r-name"></div>
+        <div class="result-divider"></div>
+        <p class="result-description" id="r-desc"></p>
+        <div class="score-visual">
+          <div class="score-label-row">
+            <span>Your Position</span>
+            <span id="r-score-pct"></span>
+          </div>
+          <div class="score-track">
+            <div class="score-fill" id="r-score-bar" style="width:0%"></div>
+          </div>
+          <div class="stage-markers" id="r-markers"></div>
+        </div>
+        <div class="next-box">
+          <div class="next-box-title">Your Next Move</div>
+          <div class="next-box-text" id="r-next"></div>
+        </div>
+        <div class="cta-block">
+          <div class="cta-eyebrow">Ready to stop guessing?</div>
+          <div class="cta-headline">Book a <span>Restart Strategy</span> Session</div>
+          <p class="cta-body">In 30 minutes, we'll map out exactly what's keeping you stuck and build your personal blueprint to break the cycle — for good. This isn't a sales call. It's a working session.</p>
+          <div class="cta-meta">30 MIN · ONE-ON-ONE · $99</div>
+          <a href="YOUR_STAN_STORE_LINK_HERE" class="btn-cta" target="_blank">Book Your Session →</a>
+          <p class="spots-note">Only 7 sessions available per week.</p>
+        </div>
+        <button class="restart-link" onclick="restartQuiz()">Retake the quiz</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    text: "When you think about your past attempts to lose weight, what pattern shows up most?",
+    options: [
+      { text: "I start fired up, then fade out within a week or two — every time.", score: 1 },
+      { text: "I make it a few weeks but one bad day usually blows the whole thing up.", score: 2 },
+      { text: "I've had some real runs — I just can't seem to make it permanent.", score: 3 },
+      { text: "I've broken the cycle mostly, but I still have stretches where I slip.", score: 4 },
+      { text: "I'm past the start-stop cycle. Consistency is just how I operate now.", score: 5 }
+    ]
+  },
+  {
+    text: "What happens inside your head after one bad day of eating?",
+    options: [
+      { text: "I spiral. One bad meal becomes a bad week, then a restart next Monday.", score: 1 },
+      { text: "I feel guilty and try to compensate — restrict, over-exercise, or both.", score: 2 },
+      { text: "I know I should brush it off, but I still let it affect my momentum.", score: 3 },
+      { text: "I acknowledge it and move on — one day doesn't define my progress.", score: 4 },
+      { text: "A bad day barely registers. It's just data, not a verdict.", score: 5 }
+    ]
+  },
+  {
+    text: "How would you describe your relationship with motivation right now?",
+    options: [
+      { text: "I'm waiting for it to show up before I start. It hasn't.", score: 1 },
+      { text: "I get bursts of it — but they don't last and I don't know why.", score: 2 },
+      { text: "I'm learning not to depend on it, but I still need it more than I'd like.", score: 3 },
+      { text: "I've mostly stopped waiting for it — I act anyway most of the time.", score: 4 },
+      { text: "Motivation is irrelevant. My habits don't require it anymore.", score: 5 }
+    ]
+  },
+  {
+    text: "When life gets stressful — work, family, chaos — what happens to your health habits?",
+    options: [
+      { text: "They disappear completely. Survival mode takes over.", score: 1 },
+      { text: "They're the first thing to go, and it takes forever to rebuild.", score: 2 },
+      { text: "They take a hit, but I'm getting better at recovering faster.", score: 3 },
+      { text: "I have fallback habits that keep me grounded even in hard weeks.", score: 4 },
+      { text: "Stress doesn't derail me — my habits are what I come back to, not what I abandon.", score: 5 }
+    ]
+  },
+  {
+    text: "How do you feel about your identity when it comes to health and fitness?",
+    options: [
+      { text: "Honestly? I don't see myself as that kind of person. It feels out of reach.", score: 1 },
+      { text: "I want to be that person — I just don't feel like I've earned it yet.", score: 2 },
+      { text: "I'm starting to see myself differently. The shift is happening, slowly.", score: 3 },
+      { text: "I think of myself as a healthy person, even in the imperfect weeks.", score: 4 },
+      { text: "My health is core to who I am — not a project I'm running.", score: 5 }
+    ]
+  },
+  {
+    text: "What does your self-talk sound like when you miss a workout or eat off-plan?",
+    options: [
+      { text: "\"I knew I couldn't do this. I always quit.\"", score: 1 },
+      { text: "\"I ruined it. I might as well just restart on Monday.\"", score: 2 },
+      { text: "\"I slipped, but I'm not starting over — I'm just continuing.\"", score: 3 },
+      { text: "\"One miss doesn't matter. What's my next move?\"", score: 4 },
+      { text: "\"That happened. Back to it.\" And then I move on.", score: 5 }
+    ]
+  },
+  {
+    text: "How do you handle cravings or moments of temptation?",
+    options: [
+      { text: "I almost always give in — and then feel terrible about it afterward.", score: 1 },
+      { text: "I try to resist but usually cave, which kicks off a spiral.", score: 2 },
+      { text: "I'm getting better — I can pause and make a conscious choice sometimes.", score: 3 },
+      { text: "I have strategies that work. I use them most of the time.", score: 4 },
+      { text: "Cravings happen. They don't run the show anymore.", score: 5 }
+    ]
+  },
+  {
+    text: "When you think about where you want to be 6 months from now, how does it feel?",
+    options: [
+      { text: "Distant. Like it belongs to someone else — not me.", score: 1 },
+      { text: "Possible in theory, but I don't fully believe I'll actually get there.", score: 2 },
+      { text: "Believable — I just need to stop quitting and actually stay consistent.", score: 3 },
+      { text: "Realistic and close. I'm already on the path.", score: 4 },
+      { text: "I'm already living it. The next 6 months are about depth, not starting.", score: 5 }
+    ]
+  },
+  {
+    text: "What's your current relationship with the word \"consistency\"?",
+    options: [
+      { text: "It feels like something other people have. I've never really had it.", score: 1 },
+      { text: "I want it badly but I can't figure out how to actually build it.", score: 2 },
+      { text: "I'm getting glimpses of it — longer streaks than before.", score: 3 },
+      { text: "I have it in certain areas. I'm still tightening things up.", score: 4 },
+      { text: "Consistency is my default now — not something I chase.", score: 5 }
+    ]
+  },
+  {
+    text: "If you're being fully honest, what do you believe is actually keeping you stuck?",
+    options: [
+      { text: "I don't know where to start or what plan to even follow.", score: 1 },
+      { text: "I know what to do — I just can't make myself do it consistently.", score: 2 },
+      { text: "I start strong but something always knocks me off and I can't recover.", score: 3 },
+      { text: "I'm close — I just need to close the gap between where I am and where I want to be.", score: 4 },
+      { text: "Honestly? I'm not that stuck anymore. I'm here to go deeper.", score: 5 }
+    ]
+  }
+];
+
+const STAGES = [
+  {
+    name: "Full Passenger",
+    range: [10, 18],
+    label: "Stage 1 of 5",
+    color: "#888",
+    pct: 10,
+    description: "You're in the earliest part of the cycle — and if you're honest with yourself, you already know it. The pull toward comfort, old patterns, and 'I'll start Monday' is stronger than the pull toward change right now. That's not a character flaw. It means the belief that change is possible for you hasn't fully landed yet.",
+    next: "Before any plan or system, you need one thing: a reason that actually matters to you — not a goal weight, but a real felt consequence of staying where you are. Once that's clear, everything else becomes easier to build. A Restart Strategy Session is designed to help you find that anchor and build from it."
+  },
+  {
+    name: "Aware Passenger",
+    range: [19, 26],
+    label: "Stage 2 of 5",
+    color: "#a3a3a3",
+    pct: 30,
+    description: "You know the gap between where you are and where you want to be — and that awareness is the most important first step. The problem isn't information. It's that knowing and doing feel completely disconnected. You're stuck in the space between 'I know I should' and actually doing it.",
+    next: "The start-stop cycle at this stage is mostly a belief problem, not a plan problem. You don't need another diet — you need to understand why the last one didn't stick. A Restart Strategy Session is built exactly for this: mapping what's kept you stuck and building the right first move."
+  },
+  {
+    name: "Co-Pilot",
+    range: [27, 34],
+    label: "Stage 3 of 5",
+    color: "#d4d4d4",
+    pct: 50,
+    description: "You're in the middle — and the middle is the hardest place to be. You've had real wins. You've also had real setbacks. You're not starting from zero, but you haven't made this fully stick yet. The start-stop cycle is still real, but the gaps between restarts are getting shorter.",
+    next: "The shift from where you are to fully breaking the cycle is mostly an identity move, not an information move. You need a system that works on the hard days — not just the motivated ones. A Restart Strategy Session will help you figure out exactly what's still getting in the way."
+  },
+  {
+    name: "Driver Activated",
+    range: [35, 42],
+    label: "Stage 4 of 5",
+    color: "#86efac",
+    pct: 72,
+    description: "You're in the driver's seat more often than not. The habits are forming, the identity is shifting, and you're starting to trust yourself in a way you didn't before. The main challenge now is staying consistent under pressure — you're still building the muscle of not quitting when life gets difficult.",
+    next: "The game at this stage is protection, not addition. You don't need more strategies — you need to guard what's working and build simple fallback systems for your highest-risk situations. A Restart Strategy Session can help you map those out and lock in what's already working."
+  },
+  {
+    name: "Full Driver",
+    range: [43, 50],
+    label: "Stage 5 of 5",
+    color: "#4ade80",
+    pct: 92,
+    description: "You've done the work. Health isn't a project anymore — it's just how you live. You're not perfect, and you don't need to be. You've built the identity and the systems to stay consistent through real life, not just ideal conditions. That's genuinely rare.",
+    next: "The next layer for you is depth, not width. You don't need another program — you need to go further in what's already working. A session can help you break through a plateau, dial in a specific goal, or figure out what's next. The foundation is there. Now you build on it."
+  }
+];
+
+let currentQ = 0, answers = [], totalScore = 0;
+
+function startQuiz() { switchScreen('quiz'); renderQuestion(); }
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('q-num').textContent = `Question ${currentQ + 1} of ${QUESTIONS.length}`;
+  document.getElementById('q-count').textContent = `${currentQ + 1} / ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent = q.text;
+  const pct = ((currentQ + 1) / QUESTIONS.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option' + (answers[currentQ] === i ? ' selected' : '');
+    btn.innerHTML = `<span class="opt-dot"></span><span class="opt-text">${opt.text}</span>`;
+    btn.onclick = () => selectOption(i);
+    opts.appendChild(btn);
+  });
+  document.getElementById('btn-next').disabled = answers[currentQ] === undefined;
+  document.getElementById('btn-back').style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+  const card = document.getElementById('q-card');
+  card.classList.remove('fade-up');
+  void card.offsetWidth;
+  card.classList.add('fade-up');
+}
+
+function selectOption(i) {
+  answers[currentQ] = i;
+  document.querySelectorAll('.option').forEach((el, idx) => el.classList.toggle('selected', idx === i));
+  document.getElementById('btn-next').disabled = false;
+}
+
+function goNext() {
+  if (answers[currentQ] === undefined) return;
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) { switchScreen('email'); } else { renderQuestion(); }
+}
+
+function goBack() { if (currentQ > 0) { currentQ--; renderQuestion(); } }
+
+const KIT_API_KEY = 'TyzWxORuE40zgsjuGHA4bg';
+const KIT_FORM_ID = '9349730';
+
+async function submitEmail() {
+  const name = document.getElementById('gate-name').value.trim();
+  const email = document.getElementById('gate-email').value.trim();
+  if (!name || !email || !email.includes('@')) {
+    document.getElementById('gate-email').style.borderColor = '#f87171';
+    document.getElementById('gate-email').placeholder = 'Please enter a valid email';
+    return;
+  }
+  const btn = document.querySelector('.btn-gate');
+  btn.textContent = 'One sec…';
+  btn.disabled = true;
+  try {
+    await fetch(`https://api.convertkit.com/v3/forms/${KIT_FORM_ID}/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: KIT_API_KEY, email, first_name: name })
+    });
+  } catch(e) { console.warn('Kit error:', e); }
+  showResults();
+}
+
+function showResults() {
+  totalScore = answers.reduce((sum, ansIdx, qIdx) => sum + QUESTIONS[qIdx].options[ansIdx].score, 0);
+  const stage = STAGES.find(s => totalScore >= s.range[0] && totalScore <= s.range[1]) || STAGES[4];
+  document.getElementById('r-label').textContent = stage.label;
+  document.getElementById('r-name').textContent = stage.name;
+  document.getElementById('r-desc').textContent = stage.description;
+  document.getElementById('r-next').textContent = stage.next;
+  document.getElementById('r-score-pct').textContent = `${stage.pct}% of the way there`;
+  const markers = document.getElementById('r-markers');
+  markers.innerHTML = STAGES.map(s => `<span class="${s.name === stage.name ? 'active' : ''}">${s.name.split(' ')[0]}<br>${s.name.split(' ')[1] || ''}</span>`).join('');
+  switchScreen('results');
+  setTimeout(() => { document.getElementById('r-score-bar').style.width = stage.pct + '%'; }, 300);
+}
+
+function restartQuiz() { currentQ = 0; answers = []; totalScore = 0; switchScreen('intro'); }
+
+function switchScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + name);
+  el.classList.add('active');
+  el.classList.remove('fade-up');
+  void el.offsetWidth;
+  el.classList.add('fade-up');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
